@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasty Bites | All-in-One Food Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html { scroll-behavior: smooth; }
+        section { padding: 50px 0; border-bottom: 1px solid #eee; }
+        .food-card img { height: 180px; object-fit: cover; border-top-left-radius: var(--bs-card-inner-border-radius); border-top-right-radius: var(--bs-card-inner-border-radius); transition: 0.3s; }
+        .food-card img:hover { filter: brightness(0.85); }
+        
+        /* MODERN HORIZONTAL SLIDER CSS */
+        .horizontal-scroll { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 1.5rem; gap: 1.5rem; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .horizontal-scroll::-webkit-scrollbar { display: none; }
+        .scroll-item { flex: 0 0 auto; scroll-snap-align: start; width: 85%; }
+        @media (min-width: 768px) { .scroll-item { width: 45%; } }
+        @media (min-width: 992px) { .scroll-item { width: 31.5%; } }
+        
+        .restaurant-badge { font-size: 0.8rem; background-color: #f1f2f6; padding: 4px 10px; border-radius: 20px; color: #555; display: inline-block; margin-bottom: 8px; }
+        .rating-stars { font-size: 0.85rem; color: #f39c12; }
+        .review-count { font-size: 0.8rem; color: #7f8c8d; }
+        .food-link { text-decoration: none; color: inherit; transition: color 0.3s; }
+        .food-link:hover h6 { color: #ff4757; }
+        
+        /* Carousel Banner Image Fix */
+        .carousel-item img { height: 300px; object-fit: cover; border-radius: 20px; }
+        .delivery-info { font-size: 0.8rem; color: #636e72; font-weight: 500; }
+
+        /* HOVER DROPDOWN CSS */
+        .dropdown:hover .dropdown-menu { display: block; margin-top: 0; }
+        .dropdown-menu { display: none; position: absolute; right: 0; }
+
+        /* FOOTER ANIMATION & COLOR CSS */
+        .footer-link { transition: 0.3s ease; color: rgba(255, 255, 255, 0.6) !important; }
+        .footer-link:hover { color: #ff4757 !important; padding-left: 8px; }
+        .footer-social { transition: 0.3s; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+        .footer-social:hover { background-color: #ff4757; border-color: #ff4757; color: white !important; transform: translateY(-4px); }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg sticky-top py-3 shadow-sm bg-white">
+        <div class="container d-flex align-items-center">
+            
+            <a class="navbar-brand fw-bold text-danger animate__animated animate__fadeInLeft me-4" href="index.html">
+                <i class="fas fa-utensils"></i> Tasty Bites
+            </a>
+            
+            <div class="d-none d-md-flex align-items-center me-auto cursor-pointer" style="cursor: pointer;">
+                <i class="fas fa-map-marker-alt text-danger fs-5 me-2"></i>
+                <div style="line-height: 1.2;">
+                    <span class="d-block" style="font-size: 0.75rem; color: #7f8c8d;">Delivering to</span>
+                    <span class="fw-bold" style="font-size: 0.9rem;">
+                        <select id="location-selector" class="border-0 fw-bold p-0 bg-transparent" style="cursor:pointer; outline:none;">
+                            <option value="North Nazimabad">North Nazimabad, Karachi</option>
+                            <option value="Gulshan-e-Iqbal">Gulshan-e-Iqbal, Karachi</option>
+                            <option value="DHA">DHA, Karachi</option>
+                            <option value="Clifton">Clifton, Karachi</option>
+                        </select>
+                    </span>
+                </div>
+            </div>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto gap-2 align-items-center">
+                    <li class="nav-item"><a class="nav-link fw-semibold" href="#fastfood">Fast Food</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold" href="#bbq">BBQ</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold" href="#chinese">Chinese</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold" href="#sweets">Sweets</a></li>
+                    
+                    <li class="nav-item d-flex gap-2 align-items-center ms-lg-3">
+                        <div id="logged-out-view" class="d-flex gap-2">
+                            <a href="login.html" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">Login</a>
+                            <a href="register.html" class="btn btn-danger rounded-pill px-3 text-white fw-semibold">Sign Up</a>
+                        </div>
+
+                        <div id="logged-in-view" class="dropdown d-none position-relative">
+                            <a href="profile.html" class="btn btn-outline-danger rounded-pill px-4 fw-bold text-decoration-none d-flex align-items-center">
+                                <i class="fas fa-user-circle me-2 fs-5"></i> <span id="user-name-display">Hi, User</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1 rounded-3">
+                                <li><a class="dropdown-item py-2" href="profile.html"><i class="fas fa-id-badge text-muted me-2"></i> My Profile</a></li>
+                                <li><a class="dropdown-item py-2" href="orders.html"><i class="fas fa-list-alt text-muted me-2"></i> My Orders</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><button class="dropdown-item py-2 text-danger fw-bold" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i> Logout</button></li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn btn-danger text-white rounded-pill px-4 shadow-sm" href="cart.html">
+                            <i class="fas fa-shopping-basket"></i> Cart (<span id="cart-count">0</span>)
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-nav d-lg-none">
+        <a href="#home"><i class="fas fa-home"></i>Home</a>
+        <a href="#fastfood"><i class="fas fa-hamburger"></i>Menu</a>
+        <a href="cart.html" class="position-relative">
+            <i class="fas fa-shopping-bag"></i>Cart
+            <span id="cart-count-mobile" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 10px;">0</span>
+        </a>
+        <a href="login.html"><i class="fas fa-user"></i>User</a>
+    </div>
+
+    <div class="container mt-4 animate__animated animate__fadeIn">
+        <div class="input-group mb-4 shadow-sm rounded-pill overflow-hidden mx-auto" style="max-width: 600px;">
+            <span class="input-group-text bg-white border-0 ps-4"><i class="fas fa-search text-muted"></i></span>
+            <input type="text" id="main-search" class="form-control border-0 py-3" placeholder="Search for burgers, pizza, tikka..." onkeyup="filterFood()">
+        </div>
+
+        <div id="promoCarousel" class="carousel slide shadow-sm" data-bs-ride="carousel" style="border-radius: 20px; overflow: hidden;">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#promoCarousel" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#promoCarousel" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#promoCarousel" data-bs-slide-to="2"></button>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <div style="background: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200') center/cover; height: 300px;" class="d-flex align-items-center px-5">
+                        <div class="text-white">
+                            <span class="badge bg-danger mb-2 px-3 py-2">SMIU Project: SEN-208</span>
+                            <h2 class="fw-bold display-5">50% OFF on Fast Food!</h2>
+                            <p class="fs-5">Order your favorite burgers now and enjoy huge discounts.</p>
+                            <a href="#fastfood" class="btn btn-danger rounded-pill px-4 mt-2">Order Now</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <div style="background: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200') center/cover; height: 300px;" class="d-flex align-items-center px-5">
+                        <div class="text-white">
+                            <span class="badge bg-warning text-dark mb-2 px-3 py-2">Weekend Special</span>
+                            <h2 class="fw-bold display-5">Free Delivery on BBQ</h2>
+                            <p class="fs-5">Craving Tikka and Kababs? Delivery is on us this weekend.</p>
+                            <a href="#bbq" class="btn btn-warning rounded-pill px-4 mt-2 fw-bold">Explore BBQ</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <div style="background: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=1200') center/cover; height: 300px;" class="d-flex align-items-center px-5">
+                        <div class="text-white">
+                            <span class="badge bg-success mb-2 px-3 py-2">Sweet Cravings</span>
+                            <h2 class="fw-bold display-5">Buy 1 Get 1 Free Dessert</h2>
+                            <p class="fs-5">Valid on select Cheesecakes and Ice creams.</p>
+                            <a href="#sweets" class="btn btn-success rounded-pill px-4 mt-2">View Sweets</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#promoCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#promoCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="container text-center mt-5 mb-3">
+        <div class="d-flex justify-content-md-center justify-content-start gap-2 overflow-auto pb-3 category-pills px-2" style="scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+            <a href="#fastfood" class="btn btn-outline-danger rounded-pill text-nowrap fw-bold" style="min-width: 140px;">🍔 Fast Food</a>
+            <a href="#bbq" class="btn btn-outline-danger rounded-pill text-nowrap fw-bold" style="min-width: 140px;">🍢 BBQ</a>
+            <a href="#chinese" class="btn btn-outline-danger rounded-pill text-nowrap fw-bold" style="min-width: 140px;">🍜 Chinese</a>
+            <a href="#sweets" class="btn btn-outline-danger rounded-pill text-nowrap fw-bold" style="min-width: 140px;">🍰 Sweets</a>
+        </div>
+    </div>
+
+    <section id="fastfood" class="container pt-3">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div style="border-left: 5px solid #ff4757; padding-left: 15px;">
+                <h2 class="fw-bold mb-0">🍔 Fast Food Specials</h2>
+                <p class="text-muted mb-0">Top Burgers & Pizzas in town</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <button class="btn btn-light rounded-circle shadow-sm border" onclick="slideLeft('fastfood-scroll')"><i class="fas fa-chevron-left"></i></button>
+                <button class="btn btn-light rounded-circle shadow-sm border" onclick="slideRight('fastfood-scroll')"><i class="fas fa-chevron-right"></i></button>
+                <a href="category.html?type=fastfood" class="btn btn-outline-danger btn-sm rounded-pill px-4 fw-bold shadow-sm ms-2">View All</a>
+            </div>
+        </div>
+        
+        <div class="horizontal-scroll" id="fastfood-scroll">
+            <div class="scroll-item food-item-card" data-name="Mighty Zinger Burger">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Mighty Zinger Burger&price=650&cat=Fast Food&rest=KFC" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> KFC</span>
+                        <a href="product.html?name=Mighty Zinger Burger&price=650&cat=Fast Food&rest=KFC" class="food-link">
+                            <h6 class="fw-bold mb-1">Mighty Zinger Burger</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.8</span>
+                            <span class="review-count">(1.2k+ reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 25-35 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 50
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 650</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Mighty Zinger Burger', 650)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Fajita Pizza (Medium)">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Fajita Pizza (Medium)&price=1299&cat=Fast Food&rest=Broadway Pizza" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Broadway Pizza</span>
+                        <a href="product.html?name=Fajita Pizza (Medium)&price=1299&cat=Fast Food&rest=Broadway Pizza" class="food-link">
+                            <h6 class="fw-bold mb-1">Fajita Pizza (Medium)</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.9</span>
+                            <span class="review-count">(3.5k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 40-50 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-success me-1"></i> <span class="text-success fw-bold">Free</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 1299</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Fajita Pizza (Medium)', 1299)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Firehouse Beef Burger">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Firehouse Beef Burger&price=850&cat=Fast Food&rest=Burger O Clock" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1594212699903-a162ba76a6d6?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Burger O Clock</span>
+                        <a href="product.html?name=Firehouse Beef Burger&price=850&cat=Fast Food&rest=Burger O Clock" class="food-link">
+                            <h6 class="fw-bold mb-1">Firehouse Beef Burger</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.2</span>
+                            <span class="review-count">(850 reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 30-40 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 70
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 850</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Firehouse Beef Burger', 850)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="GMC Loaded Fries">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=GMC Loaded Fries&price=450&cat=Fast Food&rest=OPTP" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> OPTP</span>
+                        <a href="product.html?name=GMC Loaded Fries&price=450&cat=Fast Food&rest=OPTP" class="food-link">
+                            <h6 class="fw-bold mb-1">GMC Loaded Fries</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.7</span>
+                            <span class="review-count">(2.1k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 20-30 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 40
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 450</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('GMC Loaded Fries', 450)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="bbq" class="container bg-white">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div style="border-left: 5px solid #ff4757; padding-left: 15px;">
+                <h2 class="fw-bold mb-0">🍢 Authentic BBQ</h2>
+                <p class="text-muted mb-0">Freshly grilled tikka and kababs</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <button class="btn btn-light rounded-circle shadow-sm border" onclick="slideLeft('bbq-scroll')"><i class="fas fa-chevron-left"></i></button>
+                <button class="btn btn-light rounded-circle shadow-sm border" onclick="slideRight('bbq-scroll')"><i class="fas fa-chevron-right"></i></button>
+                <a href="category.html?type=bbq" class="btn btn-outline-danger btn-sm rounded-pill px-4 fw-bold shadow-sm ms-2">View All</a>
+            </div>
+        </div>
+        
+        <div class="horizontal-scroll" id="bbq-scroll">
+            <div class="scroll-item food-item-card" data-name="Chicken Tikka (Leg)">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Chicken Tikka (Leg)&price=320&cat=BBQ&rest=Meerut Kabab House" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Meerut Kabab House</span>
+                        <a href="product.html?name=Chicken Tikka (Leg)&price=320&cat=BBQ&rest=Meerut Kabab House" class="food-link">
+                            <h6 class="fw-bold mb-1">Chicken Tikka (Leg)</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.9</span>
+                            <span class="review-count">(5k+ reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 35-45 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 50
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 320</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Chicken Tikka (Leg)', 320)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Beef Seekh Kabab (4pcs)">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Beef Seekh Kabab (4pcs)&price=750&cat=BBQ&rest=Zameer Ansari" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1626777553732-489634937748?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Zameer Ansari</span>
+                        <a href="product.html?name=Beef Seekh Kabab (4pcs)&price=750&cat=BBQ&rest=Zameer Ansari" class="food-link">
+                            <h6 class="fw-bold mb-1">Beef Seekh Kabab (4pcs)</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.8</span>
+                            <span class="review-count">(2.8k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 40-55 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 90
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 750</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Beef Seekh Kabab', 750)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Chicken Malai Boti Plate">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Chicken Malai Boti Plate&price=850&cat=BBQ&rest=BBQ Tonight" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> BBQ Tonight</span>
+                        <a href="product.html?name=Chicken Malai Boti Plate&price=850&cat=BBQ&rest=BBQ Tonight" class="food-link">
+                            <h6 class="fw-bold mb-1">Chicken Malai Boti Plate</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.3</span>
+                            <span class="review-count">(940 reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 30-40 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-success me-1"></i> <span class="text-success fw-bold">Free</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 850</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Chicken Malai Boti', 850)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Mutton Ribs (Chops)">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Mutton Ribs (Chops)&price=2200&cat=BBQ&rest=Kolachi" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Kolachi</span>
+                        <a href="product.html?name=Mutton Ribs (Chops)&price=2200&cat=BBQ&rest=Kolachi" class="food-link">
+                            <h6 class="fw-bold mb-1">Mutton Ribs (Chops)</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">5.0</span>
+                            <span class="review-count">(10k+ reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 45-60 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 100
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 2200</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Mutton Ribs (Chops)', 2200)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="chinese" class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div style="border-left: 5px solid #ff4757; padding-left: 15px;">
+                <h2 class="fw-bold mb-0">🍜 Desi Chinese</h2>
+                <p class="text-muted mb-0">Woks, Noodles, and Soups</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <button class="btn btn-light rounded-circle shadow-sm border" onclick="slideLeft('chinese-scroll')"><i class="fas fa-chevron-left"></i></button>
+                <button class="btn btn-light rounded-circle shadow-sm border" onclick="slideRight('chinese-scroll')"><i class="fas fa-chevron-right"></i></button>
+                <a href="category.html?type=chinese" class="btn btn-outline-danger btn-sm rounded-pill px-4 fw-bold shadow-sm ms-2">View All</a>
+            </div>
+        </div>
+        
+        <div class="horizontal-scroll" id="chinese-scroll">
+            <div class="scroll-item food-item-card" data-name="Chicken Chowmein">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Chicken Chowmein&price=890&cat=Chinese&rest=Ginsoy" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Ginsoy</span>
+                        <a href="product.html?name=Chicken Chowmein&price=890&cat=Chinese&rest=Ginsoy" class="food-link">
+                            <h6 class="fw-bold mb-1">Chicken Chowmein</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.7</span>
+                            <span class="review-count">(1.9k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 30-40 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-success me-1"></i> <span class="text-success fw-bold">Free</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 890</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Chicken Chowmein', 890)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Chicken Manchurian">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Chicken Manchurian&price=950&cat=Chinese&rest=Bam-Bou" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1525755662778-989d0524087e?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Bam-Bou</span>
+                        <a href="product.html?name=Chicken Manchurian&price=950&cat=Chinese&rest=Bam-Bou" class="food-link">
+                            <h6 class="fw-bold mb-1">Chicken Manchurian</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.4</span>
+                            <span class="review-count">(620 reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 35-45 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 50
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 950</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Chicken Manchurian', 950)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Beef Chili Dry">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Beef Chili Dry&price=1150&cat=Chinese&rest=Chop Chop Wok" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Chop Chop Wok</span>
+                        <a href="product.html?name=Beef Chili Dry&price=1150&cat=Chinese&rest=Chop Chop Wok" class="food-link">
+                            <h6 class="fw-bold mb-1">Beef Chili Dry</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.9</span>
+                            <span class="review-count">(3.2k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 40-50 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 80
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 1150</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Beef Chili Dry', 1150)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Hot & Sour Soup (Family)">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Hot & Sour Soup (Family)&price=650&cat=Chinese&rest=Yuan Tung" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1548943487-a2e4e43b4859?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Yuan Tung</span>
+                        <a href="product.html?name=Hot & Sour Soup (Family)&price=650&cat=Chinese&rest=Yuan Tung" class="food-link">
+                            <h6 class="fw-bold mb-1">Hot & Sour Soup (Family)</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.6</span>
+                            <span class="review-count">(890 reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 20-30 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-success me-1"></i> <span class="text-success fw-bold">Free</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 650</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Hot & Sour Soup', 650)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sweets" class="container bg-white pb-5 mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div style="border-left: 5px solid #ff4757; padding-left: 15px;">
+                <h2 class="fw-bold mb-0">🍰 Sweets & Desserts</h2>
+                <p class="text-muted mb-0">Cakes, Mithai, and Ice Creams</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <button class="btn btn-light rounded-circle shadow-sm border" onclick="slideLeft('sweets-scroll')"><i class="fas fa-chevron-left"></i></button>
+                <button class="btn btn-light rounded-circle shadow-sm border" onclick="slideRight('sweets-scroll')"><i class="fas fa-chevron-right"></i></button>
+                <a href="category.html?type=sweets" class="btn btn-outline-danger btn-sm rounded-pill px-4 fw-bold shadow-sm ms-2">View All</a>
+            </div>
+        </div>
+        
+        <div class="horizontal-scroll" id="sweets-scroll">
+            <div class="scroll-item food-item-card" data-name="Gulab Jamun (1kg)">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Gulab Jamun (1kg)&price=1200&cat=Sweets&rest=Rehmat-e-Shereen" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1589119908995-c6837fa14848?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Rehmat-e-Shereen</span>
+                        <a href="product.html?name=Gulab Jamun (1kg)&price=1200&cat=Sweets&rest=Rehmat-e-Shereen" class="food-link">
+                            <h6 class="fw-bold mb-1">Gulab Jamun (1kg)</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.9</span>
+                            <span class="review-count">(4.2k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 15-25 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-success me-1"></i> <span class="text-success fw-bold">Free</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 1200</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Gulab Jamun (1kg)', 1200)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="New York Cheese Cake">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=New York Cheese Cake&price=3500&cat=Sweets&rest=Pie in the Sky" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Pie in the Sky</span>
+                        <a href="product.html?name=New York Cheese Cake&price=3500&cat=Sweets&rest=Pie in the Sky" class="food-link">
+                            <h6 class="fw-bold mb-1">New York Cheese Cake</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.8</span>
+                            <span class="review-count">(2.5k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 25-35 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-danger me-1"></i> Rs. 150
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 3500</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Cheese Cake', 3500)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Soft Swirl Cone (Vanilla)">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Soft Swirl Cone (Vanilla)&price=250&cat=Sweets&rest=Kaybees" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Kaybees</span>
+                        <a href="product.html?name=Soft Swirl Cone (Vanilla)&price=250&cat=Sweets&rest=Kaybees" class="food-link">
+                            <h6 class="fw-bold mb-1">Soft Swirl Cone (Vanilla)</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.1</span>
+                            <span class="review-count">(1.1k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 10-15 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-success me-1"></i> <span class="text-success fw-bold">Free</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 250</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Soft Swirl Cone', 250)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-item food-item-card" data-name="Pista Badam Ice Cream">
+                <div class="card food-card shadow-sm border-0 h-100 position-relative">
+                    <div class="search-discount-badge d-none position-absolute bg-success text-white px-2 py-1 rounded-pill small fw-bold shadow" style="top: 10px; right: 10px; z-index: 10;">-10% Offer</div>
+                    <a href="product.html?name=Pista Badam Ice Cream&price=300&cat=Sweets&rest=Peshawari Ice Cream" class="food-link">
+                        <img src="https://images.unsplash.com/photo-1493770348161-369560ae357d?w=400" class="card-img-top">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span class="restaurant-badge"><i class="fas fa-store text-danger me-1"></i> Peshawari Ice Cream</span>
+                        <a href="product.html?name=Pista Badam Ice Cream&price=300&cat=Sweets&rest=Peshawari Ice Cream" class="food-link">
+                            <h6 class="fw-bold mb-1">Pista Badam Ice Cream</h6>
+                        </a>
+                        <div class="mb-2">
+                            <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+                            <span class="fw-bold ms-1" style="font-size: 0.85rem;">4.7</span>
+                            <span class="review-count">(3.8k reviews)</span>
+                        </div>
+                        <div class="delivery-info mb-3">
+                            <i class="far fa-clock text-danger me-1"></i> 15-20 mins 
+                            <span class="mx-2">|</span> 
+                            <i class="fas fa-motorcycle text-success me-1"></i> <span class="text-success fw-bold">Free</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-danger fw-bold fs-5">Rs. 300</span>
+                            <button class="btn btn-sm btn-primary rounded-circle shadow-sm" style="width: 35px; height: 35px;" onclick="addToCart('Pista Badam Ice Cream', 300)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-light pt-5 pb-4 mt-5" style="padding-bottom: 80px !important;">
+        <div class="container">
+            <div class="row g-4 border-bottom border-secondary pb-4">
+                
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="fw-bold text-danger mb-3"><i class="fas fa-utensils me-2"></i>Tasty Bites</h4>
+                    <p class="text-white-50 small mb-3">Your ultimate destination for the fastest and most delicious food delivery in Karachi. Craving something? We've got you covered!</p>
+                    <span class="badge bg-danger mb-3 px-3 py-2 rounded-pill shadow-sm">SMIU Project: SEN-208</span>
+                </div>
+                
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="fw-bold mb-3 text-white">Top Categories</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="category.html?type=fastfood" class="text-white-50 text-decoration-none footer-link">🍔 Fast Food</a></li>
+                        <li class="mb-2"><a href="category.html?type=bbq" class="text-white-50 text-decoration-none footer-link">🍢 BBQ</a></li>
+                        <li class="mb-2"><a href="category.html?type=chinese" class="text-white-50 text-decoration-none footer-link">🍜 Chinese</a></li>
+                        <li class="mb-2"><a href="category.html?type=sweets" class="text-white-50 text-decoration-none footer-link">🍰 Sweets</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="fw-bold mb-3 text-white">Useful Links</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="index.html" class="text-white-50 text-decoration-none footer-link"><i class="fas fa-angle-right me-2 text-danger"></i>Home</a></li>
+                        <li class="mb-2"><a href="cart.html" class="text-white-50 text-decoration-none footer-link"><i class="fas fa-angle-right me-2 text-danger"></i>My Cart</a></li>
+                        <li class="mb-2"><a href="profile.html" class="text-white-50 text-decoration-none footer-link"><i class="fas fa-angle-right me-2 text-danger"></i>My Profile</a></li>
+                        <li class="mb-2"><a href="orders.html" class="text-white-50 text-decoration-none footer-link"><i class="fas fa-angle-right me-2 text-danger"></i>My Orders</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="fw-bold mb-3 text-white">Contact Us</h6>
+                    <ul class="list-unstyled text-white-50 small mb-3">
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2 text-danger"></i> SMI University, Karachi, Pakistan</li>
+                        <li class="mb-2"><i class="fas fa-phone-alt me-2 text-danger"></i> +92 300 1234567</li>
+                        <li class="mb-2"><i class="fas fa-envelope me-2 text-danger"></i> support@tastybites.pk</li>
+                    </ul>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="btn btn-outline-secondary rounded-circle text-white footer-social"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="btn btn-outline-secondary rounded-circle text-white footer-social"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="btn btn-outline-secondary rounded-circle text-white footer-social"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4 align-items-center">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    <p class="text-white-50 small mb-0">&copy; 2026 Tasty Bites. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p class="text-white-50 small mb-0">Developed By: <span class="text-danger fw-bold">Jawwad Arif & Rahat Ali</span></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

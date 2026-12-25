@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Tasty Bites</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dropdown:hover .dropdown-menu { display: block; margin-top: 0; }
+        .dropdown-menu { display: none; position: absolute; right: 0; }
+        .badge-status { padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg sticky-top py-3 shadow-sm bg-white">
+        <div class="container d-flex align-items-center">
+            <a class="navbar-brand fw-bold text-danger me-4" href="index.html"><i class="fas fa-utensils"></i> Tasty Bites</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto gap-3 align-items-center">
+                    <li class="nav-item"><a class="nav-link fw-semibold" href="index.html">Home</a></li>
+                    
+                    <li class="nav-item d-flex gap-2 align-items-center ms-lg-3">
+                        <div id="logged-out-view" class="d-flex gap-2 d-none">
+                            <a href="login.html" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">Login</a>
+                        </div>
+                        <div id="logged-in-view" class="dropdown position-relative">
+                            <a href="profile.html" class="btn btn-outline-danger rounded-pill px-4 fw-bold text-decoration-none d-flex align-items-center">
+                                <i class="fas fa-user-circle me-2 fs-5"></i> <span id="user-name-display">Hi, User</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1 rounded-3">
+                                <li><a class="dropdown-item py-2" href="profile.html"><i class="fas fa-id-badge text-muted me-2"></i> My Profile</a></li>
+                                <li><a class="dropdown-item py-2" href="orders.html"><i class="fas fa-list-alt text-muted me-2"></i> My Orders</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><button class="dropdown-item py-2 text-danger fw-bold" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i> Logout</button></li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn btn-danger text-white rounded-pill px-4 shadow-sm" href="cart.html">
+                            <i class="fas fa-shopping-basket"></i> Cart (<span id="cart-count">0</span>)
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 min-vh-100">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-dark">My Orders <i class="fas fa-box-open text-danger ms-1"></i></h2>
+            <a href="index.html" class="btn btn-outline-danger rounded-pill px-4 fw-bold shadow-sm">Order More Food</a>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-muted">
+                        <tr>
+                            <th class="py-3">Order ID</th>
+                            <th class="py-3">Date</th>
+                            <th class="py-3">Items</th>
+                            <th class="py-3">Total Amount</th>
+                            <th class="py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-orders-list">
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <div class="spinner-border spinner-border-sm text-danger me-2" role="status"></div> Loading your order history...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // ASALI CHECKS: Ab localStorage ki jagah sessionStorage use ho rahi hai
+            let isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            let email = sessionStorage.getItem('userEmail');
+
+            if (isLoggedIn !== 'true' || !email) {
+                // Qismat achi na ho toh seedha login page par redirect karo
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Agar logged in hai toh orders fetch karo
+            fetchCustomerOrders(email);
+        });
+
+        async function fetchCustomerOrders(userEmail) {
+            const listEl = document.getElementById('user-orders-list');
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/my_orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: userEmail })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    listEl.innerHTML = '';
+
+                    if (result.orders.length === 0) {
+                        listEl.innerHTML = '<tr><td colspan="5" class="text-center py-5 text-muted"><i class="fas fa-folder-open fs-2 mb-2 d-block text-light"></i>You haven\'t placed any orders yet.</td></tr>';
+                        return;
+                    }
+
+                    result.orders.forEach(order => {
+                        // Date formating
+                        let dateObj = new Date(order.date);
+                        let formattedDate = dateObj.toLocaleDateString('en-GB') + " " + dateObj.toLocaleTimeString('en-GB', {hour: '2-digit', minute:'2-digit'});
+
+                        // Status Color Mapping
+                        let statusBadge = '';
+                        if (order.status === 'Pending') {
+                            statusBadge = `<span class="badge bg-warning text-dark badge-status">Pending</span>`;
+                        } else if (order.status === 'Delivered') {
+                            statusBadge = `<span class="badge bg-success text-white badge-status">Delivered</span>`;
+                        } else {
+                            statusBadge = `<span class="badge bg-danger text-white badge-status">Cancelled</span>`;
+                        }
+
+                        const row = `
+                            <tr>
+                                <td class="fw-bold text-dark">#ORD-${order.order_id}</td>
+                                <td class="text-muted">${formattedDate}</td>
+                                <td class="fw-semibold text-primary small">${order.items}</td>
+                                <td class="fw-bold text-danger">Rs. ${order.total}</td>
+                                <td>${statusBadge}</td>
+                            </tr>
+                        `;
+                        listEl.innerHTML += row;
+                    });
+                } else {
+                    listEl.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4">' + result.message + '</td></tr>';
+                }
+            } catch (error) {
+                listEl.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4 fw-semibold">Failed to load orders. Make sure server is running.</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>

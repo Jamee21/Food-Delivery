@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Tasty Bites</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card shadow-lg border-0 p-4 rounded-4">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-danger">Create Account</h2>
+                        <p class="text-muted">Join the Tasty Bites family.</p>
+                    </div>
+                    
+                    <form id="registerForm">
+                        <div class="row mb-3">
+                            <div class="col"><label class="form-label small fw-bold">First Name</label><input type="text" id="reg-fname" class="form-control rounded-pill" required></div>
+                            <div class="col"><label class="form-label small fw-bold">Last Name</label><input type="text" id="reg-lname" class="form-control rounded-pill" required></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label small fw-bold">Email</label><input type="email" id="reg-email" class="form-control rounded-pill" required></div>
+                        <div class="mb-3"><label class="form-label small fw-bold">Password</label><input type="password" id="reg-password" class="form-control rounded-pill" required></div>
+                        <button type="submit" id="reg-btn" class="btn btn-danger w-100 rounded-pill py-2 fw-bold">Sign Up</button>
+                    </form>
+                    
+                    <p class="text-center mt-4 small text-muted">Already have an account? <a href="login.html" class="text-danger fw-bold text-decoration-none">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Page reload hone se rokay
+            
+            const btn = document.getElementById('reg-btn');
+            btn.innerText = "Registering...";
+            btn.disabled = true;
+
+            const userData = {
+                first_name: document.getElementById('reg-fname').value,
+                last_name: document.getElementById('reg-lname').value,
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-password').value
+            };
+
+            try {
+                // Python Flask backend ko request bhej rahay hain
+                const response = await fetch('http://127.0.0.1:5000/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message + " You can login now.");
+                    window.location.href = "login.html"; // Kamyabi ke baad login page par le jao
+                } else {
+                    alert("Error: " + result.message);
+                }
+            } catch (error) {
+                alert("Server se connection nahi ho saka. Kya aapka backend (app.py) chal raha hai?");
+            } finally {
+                btn.innerText = "Sign Up";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
